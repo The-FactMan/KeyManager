@@ -2,6 +2,7 @@
 // 프론트에서 파싱한 행을 서버가 다시 검증한다 — 화이트리스트/키 형식 규칙은 POST /items와 동일.
 
 import { CATEGORY_ALIASES, MAX_FIELD_LENGTH, MAX_MEMO_LENGTH, VERSION_OPTIONS } from "./constants";
+import { unescapeFormula } from "./csv";
 
 export interface ImportRowInput {
   key?: unknown;
@@ -65,12 +66,12 @@ export function validateImportRow(input: ImportRowInput): ImportRowCheck {
   const version = resolveVersion(category, versionText);
   if (!version) return { ok: false, error: `${category}에 없는 버전입니다: ${versionText}` };
 
-  const member = asText(input.member) || null;
+  const member = unescapeFormula(asText(input.member)) || null;
   if (member && member.length > MAX_FIELD_LENGTH) {
     return { ok: false, error: `사용자명은 ${MAX_FIELD_LENGTH}자 이하여야 합니다` };
   }
 
-  const memo = asText(input.memo) || null;
+  const memo = unescapeFormula(asText(input.memo)) || null;
   if (memo && memo.length > MAX_MEMO_LENGTH) {
     return { ok: false, error: `메모는 ${MAX_MEMO_LENGTH}자 이하여야 합니다` };
   }

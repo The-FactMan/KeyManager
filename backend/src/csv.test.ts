@@ -1,4 +1,4 @@
-import { escapeCsvCell, exportFileDate, toCsv } from "./csv";
+import { escapeCsvCell, exportFileDate, toCsv, unescapeFormula } from "./csv";
 
 describe("escapeCsvCell", () => {
   it("일반 값은 그대로, null/undefined는 빈 칸", () => {
@@ -20,6 +20,15 @@ describe("escapeCsvCell", () => {
     expect(escapeCsvCell("@SUM(A1)")).toBe("'@SUM(A1)");
     expect(escapeCsvCell("-x")).toBe("'-x");
   });
+});
+
+describe("unescapeFormula", () => {
+  it.each(["=1+1", "+82", "-3층 회의실", "@지원팀", "'=1+1", "''-x", "'24년 구매", "홍길동", "'"])(
+    "내보낸 값을 되돌리면 원래 값: %s",
+    (value) => {
+      expect(unescapeFormula(escapeCsvCell(value))).toBe(value);
+    },
+  );
 });
 
 describe("toCsv", () => {

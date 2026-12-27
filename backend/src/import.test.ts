@@ -83,3 +83,17 @@ describe("validateImportRow", () => {
     ).toMatchObject({ ok: true, row: { memo: "PC-01" } });
   });
 });
+
+describe("validateImportRow: 내보낸 CSV 다시 가져오기", () => {
+  const row = { key: KEY, category: "Windows", version: "Windows 11 Pro" };
+
+  it("내보낼 때 붙은 '를 떼고 저장한다", () => {
+    const check = validateImportRow({ ...row, member: "'@지원팀", memo: "'-3층 회의실" });
+    expect(check).toMatchObject({ ok: true, row: { member: "@지원팀", memo: "-3층 회의실" } });
+  });
+
+  it("길이는 '를 뗀 뒤에 센다 (500자 메모가 '때문에 거절되지 않게)", () => {
+    expect(validateImportRow({ ...row, memo: "'-" + "a".repeat(499) }).ok).toBe(true);
+    expect(validateImportRow({ ...row, memo: "'-" + "a".repeat(500) }).ok).toBe(false);
+  });
+});

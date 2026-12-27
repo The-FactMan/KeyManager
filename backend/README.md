@@ -33,7 +33,7 @@ backend/
 │   ├── query-builder.ts # GET /items·export의 WHERE 절 조립 (필터, 하이픈 무시 키 검색)
 │   ├── history.ts       # 이력(LICENSE_KEY_HISTORY) 기록 헬퍼
 │   ├── import.ts        # CSV 가져오기 행 검증/정규화 (키 형식, 카테고리 별칭, 버전 화이트리스트)
-│   ├── csv.ts           # CSV 생성 (BOM, 이스케이프, CSV 인젝션 방지)
+│   ├── csv.ts           # CSV 생성 (BOM, 이스케이프, CSV 인젝션 방지)과 가져올 때 되돌리기
 │   ├── types.ts         # 요청/응답 타입
 │   ├── *.test.ts        # 순수 함수 단위 테스트 (npm test)
 │   └── __integration__/ # 실제 테스트 DB에 붙는 API 통합 테스트 (npm run test:integration)
@@ -247,7 +247,7 @@ Response 200:
 
 - 열: `번호, 라이선스 키, 카테고리, 버전, 사용자, 메모, 등록일`
 - UTF-8 + BOM, CRLF → 엑셀에서 바로 열어도 한글이 깨지지 않는다
-- `=`, `+`, `-`, `@`로 시작하는 값은 앞에 `'`를 붙여 엑셀 수식 실행(CSV 인젝션)을 막는다
+- `=`, `+`, `-`, `@`로 시작하는 값은 앞에 `'`를 붙여 엑셀 수식 실행(CSV 인젝션)을 막는다. 다시 가져오면 이 `'`를 떼어 원래 값으로 등록한다
 
 ```
 Response 200: (text/csv) Content-Disposition: attachment; filename="licenses_YYYYMMDD.csv"

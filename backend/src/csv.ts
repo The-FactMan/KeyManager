@@ -1,8 +1,9 @@
-// CSV 생성 헬퍼 (GET /items/export).
+// CSV 생성 헬퍼 (GET /items/export)와, 생성할 때 붙인 '를 가져오기에서 되돌리는 헬퍼.
 
 // 엑셀에서 수식으로 해석될 수 있는 시작 문자. 사용자명 등에 "=..."가 들어있으면
 // 내보낸 파일을 엑셀로 열 때 수식이 실행되는 CSV 인젝션이 생기므로 앞에 '를 붙여 문자열로 고정한다.
-const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+// 원래부터 '로 시작하던 값("'=x")에도 하나 더 붙여야, 가져올 때 하나를 떼면 정확히 원래 값이 된다.
+const FORMULA_PREFIX = /^'*[=+\-@\t\r]/;
 
 export function escapeCsvCell(value: unknown): string {
   if (value === null || value === undefined) return "";
@@ -11,6 +12,11 @@ export function escapeCsvCell(value: unknown): string {
   // 쉼표/따옴표/줄바꿈이 있으면 따옴표로 감싸고, 내부 따옴표는 두 번 써서 이스케이프 (RFC 4180)
   if (/[",\r\n]/.test(s)) s = `"${s.replace(/"/g, '""')}"`;
   return s;
+}
+
+// 내보낼 때 붙인 '를 하나 뗀다 (POST /items/import). 수식 문자 앞의 '만 떼므로 "'24년 구매" 같은 값은 그대로다.
+export function unescapeFormula(value: string): string {
+  return value.startsWith("'") && FORMULA_PREFIX.test(value) ? value.slice(1) : value;
 }
 
 // 내보내기 파일 이름의 날짜(YYYYMMDD). 서버 시간대와 상관없이 한국 시간 기준으로 쓴다.
