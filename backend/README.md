@@ -26,6 +26,7 @@ backend/
 │   │   ├── csv.ts       #   CSV 내보내기 / 가져오기
 │   │   ├── trash.ts     #   휴지통 / 복구 / 완전삭제
 │   │   └── history.ts   #   이력 (일반 키 / 완전삭제된 키)
+│   ├── origins.ts       # 이 API를 불러도 되는 화면 주소 제한 (CORS_ORIGINS)
 │   ├── errors.ts        # 공통 에러 응답(JSON), 404·에러 처리 미들웨어
 │   ├── db.ts            # PostgreSQL 커넥션 풀 + 테이블/인덱스 자동 생성·마이그레이션(initSchema) + withTransaction
 │   ├── constants.ts     # category/version 화이트리스트(GET /categories 단일 소스), 키 형식, 카테고리 별칭
@@ -438,8 +439,11 @@ baseQuery += ` AND (key ILIKE $${idx} OR member ILIKE $${idx})`;
 ### CORS 에러
 
 백엔드가 `http://localhost:5000`이 아닌 다른 포트로 실행 중인 경우,
-`frontend/.env`의 `REACT_APP_API_URL`을 실제 백엔드 주소로 설정하거나
-`src/app.ts`의 `cors()` 옵션에 허용 origin을 명시한다.
+`frontend/.env`의 `REACT_APP_API_URL`을 실제 백엔드 주소로 설정한다.
+
+요청이 403 "허용되지 않은 주소에서 보낸 요청입니다."로 거절되면, 화면을 `http://localhost:3000`이 아닌 주소로 연 것이다
+(3000번이 사용 중이라 Vite가 3001번으로 연 경우 포함). `backend/.env`의 `CORS_ORIGINS`에 화면 주소를 추가하고 서버를 다시 시작한다.
+로그인이 없는 서버라 모든 주소를 허용하면, 사용자가 연 다른 웹사이트가 키를 읽거나 바꿀 수 있어 막아 둔다.
 
 ### 중복 키 등록 오류
 

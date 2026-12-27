@@ -38,6 +38,7 @@
 ### 7. API 주소 설정이 없을 때 localhost로 넘어감
 - 문제: `REACT_APP_API_URL`이 없으면 `http://localhost:5000`을 쓴다. 다른 PC에서 화면을 열면 그 PC 자신의 localhost로 요청해 전부 실패한다. `.env.example`에 설명은 있다.
 - 위치: `frontend/src/config.ts:6`
+- 같이 할 것: 그 화면 주소를 `backend/.env`의 `CORS_ORIGINS`에 추가한다 (2026-12-28부터 서버가 `http://localhost:3000` 외의 주소를 거절함)
 - 할 일(안): 빌드할 때 이 값이 없으면 빌드를 실패시킨다. 개발 서버(`npm run dev`)에서는 지금처럼 기본값을 허용한다.
 - 언제: 화면을 서버 PC가 아닌 다른 PC에서도 열게 될 때. 지금은 본인 PC에서만 열어 기본값이 맞다
 

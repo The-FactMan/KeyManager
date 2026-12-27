@@ -13,6 +13,7 @@
 import express from "express";
 import cors from "cors";
 import { errorHandler, notFoundHandler } from "./errors";
+import { parseAllowedOrigins, rejectUnknownOrigin } from "./origins";
 import metaRouter from "./routes/meta";
 import itemsRouter from "./routes/items";
 import statsRouter from "./routes/stats";
@@ -22,7 +23,9 @@ import historyRouter from "./routes/history";
 
 const app = express();
 
-app.use(cors());
+const allowedOrigins = parseAllowedOrigins(process.env.CORS_ORIGINS);
+app.use(rejectUnknownOrigin(allowedOrigins));
+app.use(cors({ origin: allowedOrigins }));
 // CSV 가져오기(최대 1000행)를 받을 수 있도록 기본값(100kb)보다 넉넉하게 둔다.
 app.use(express.json({ limit: "1mb" }));
 
